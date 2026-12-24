@@ -116,8 +116,14 @@ dependencies {
     implementation libs.material
 }
 
+interface InjectedExecOps {
+    @Inject
+    ExecOperations getExecOps()
+}
+
 tasks.register('verifyReleaseApk') {
     dependsOn 'assembleRelease'
+    def execOps = objects.newInstance(InjectedExecOps).execOps
     doLast {
         def apkDir = new File("${layout.buildDirectory.get()}/outputs/apk/release/")
         def androidSdkPath = android.getSdkDirectory().getAbsolutePath()
@@ -127,7 +133,7 @@ tasks.register('verifyReleaseApk') {
         apkDir.eachFileRecurse { file ->
             if (file.name.endsWith('.apk')) {
                 println "Verifying APK: ${file.name}"
-                exec {
+                execOps.exec {
                     commandLine apksignerPath, 'verify', '--verbose', file.absolutePath
                 }
             }
